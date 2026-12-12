@@ -1,0 +1,233 @@
+/* Tock 60 product page
+   Plain CSS, no libraries. The 3D keys are made with two things:
+   1. a solid box-shadow under each key (the "side" of the keycap)
+   2. moving the key down with transform when it is pressed            */
+
+:root {
+  --bg: #f4f1ec;
+  --ink: #1f2328;
+  --muted: #5b616b;
+  --case: #2b2f36;
+  --cap: #fbfaf7;
+  --cap-side: #c9c3b8;
+  --mod: #dcd6cc;
+  --mod-side: #a9a296;
+  --accent: #e8643c;
+  --accent-side: #b2462a;
+  --focus: #1a73e8;
+  --depth: 0.35em;   /* how tall the keys look */
+  --radius: 0.35em;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+a { color: inherit; }
+
+/* Visible focus ring for keyboard users */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 0.4rem;
+  z-index: 10;
+}
+.skip-link:focus { top: 1rem; }
+
+/* ---------- Header ---------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 0;
+}
+.logo {
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+.site-header nav a {
+  margin-left: 1.25rem;
+  text-decoration: none;
+  color: var(--muted);
+}
+.site-header nav a:hover { color: var(--ink); }
+
+/* ---------- Hero ---------- */
+main { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+
+.hero { text-align: center; padding: 3rem 0 2rem; }
+.eyebrow {
+  margin: 0;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent-side);
+}
+h1 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.tagline { margin: 0 0 2.5rem; color: var(--muted); font-size: 1.1rem; }
+
+/* ---------- Keyboard ----------
+   Each row is a grid of 60 columns (= 15 keys x 4 quarters).
+   A normal key spans 4 columns, a 2.25-wide Enter spans 9, and so on,
+   so the board shrinks to fit any screen without extra code.            */
+.keyboard {
+  /* font-size controls the size of everything inside the board */
+  font-size: clamp(0.5rem, 1.55vw, 0.85rem);
+  width: 100%;
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 1.2em 1.2em 1.6em;
+  background: var(--case);
+  border-radius: 1.2em;
+  box-shadow:
+    0 0.6em 0 #1b1e23,               /* the case's front edge */
+    0 1.8em 2.5em rgba(0, 0, 0, 0.25); /* soft shadow on the desk */
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(60, 1fr);
+  gap: 0.45em;
+  margin-bottom: 0.55em;
+}
+.row:last-child { margin-bottom: 0; }
+
+.key {
+  grid-column: span var(--span, 4);
+  height: 3.6em;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--cap);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* no double-tap zoom delay on phones */
+  user-select: none;
+  -webkit-user-select: none;
+  /* Light top edge + solid "side" + small shadow = 3D keycap */
+  box-shadow:
+    inset 0 0.12em 0 rgba(255, 255, 255, 0.8),
+    0 var(--depth) 0 var(--cap-side),
+    0 calc(var(--depth) + 0.15em) 0.3em rgba(0, 0, 0, 0.35);
+  transform: translateY(0);
+  transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+}
+.key.mod    { background: var(--mod);    --cap-side: var(--mod-side); }
+.key.mod span { font-size: 0.85em; } /* smaller label, same key height */
+.key.accent { background: var(--accent); --cap-side: var(--accent-side); color: #fff; }
+
+.key:hover { filter: brightness(1.03); }
+
+/* Pressed: the key moves down and its side gets shorter */
+.key:active,
+.key.is-down {
+  transform: translateY(calc(var(--depth) - 0.08em));
+  box-shadow:
+    inset 0 0.08em 0 rgba(255, 255, 255, 0.5),
+    0 0.08em 0 var(--cap-side),
+    0 0.12em 0.15em rgba(0, 0, 0, 0.35);
+}
+
+.key:focus-visible { outline-offset: 3px; }
+
+/* "You typed" line */
+.typed-wrap {
+  margin: 2.5rem 0 0;
+  min-height: 1.5em;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.typed {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--ink);
+  white-space: pre;
+}
+.typed::after { content: "▍"; color: var(--accent); }
+
+/* ---------- Features ---------- */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  padding: 2rem 0;
+}
+.features article {
+  padding: 1.25rem;
+  background: #fff;
+  border-radius: 0.9rem;
+}
+.features h2 { margin: 0 0 0.35rem; font-size: 1.1rem; }
+.features p  { margin: 0; color: var(--muted); }
+
+/* ---------- Buy ---------- */
+.buy { text-align: center; padding: 2.5rem 0 3.5rem; }
+.buy h2 { margin: 0; font-size: 2.5rem; letter-spacing: -0.03em; }
+.buy p  { margin: 0.25rem 0 1.5rem; color: var(--muted); }
+
+/* The button uses the same 3D trick as the keys */
+.cta {
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 0.85rem 2rem;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0.7rem;
+  cursor: pointer;
+  box-shadow: 0 0.3rem 0 var(--accent-side);
+  transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+}
+.cta:active { transform: translateY(0.25rem); box-shadow: 0 0.05rem 0 var(--accent-side); }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem 1.25rem 2.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Narrow phones: slightly flatter keys and tighter case */
+@media (max-width: 480px) {
+  .keyboard { padding: 0.9em 0.8em 1.2em; border-radius: 0.9em; }
+  .row { gap: 0.35em; }
+  .key { height: 3.9em; }
+}
+
+/* People who turn off animations get instant presses, no sliding */
+@media (prefers-reduced-motion: reduce) {
+  .key, .cta { transition: none; }
+}
+
+/* High-contrast / forced-colors mode (e.g. Windows): keep keys visible */
+@media (forced-colors: active) {
+  .key, .cta { border: 1px solid ButtonText; }
+}
